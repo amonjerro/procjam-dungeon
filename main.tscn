@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://3twctxm53ne2"]
+
+[ext_resource type="Texture2D" uid="uid://ba7mhwp8qiqei" path="res://tilemap_packed.png" id="1_0xm2m"]
+[ext_resource type="Script" uid="uid://cafp7lt0prawj" path="res://scripts/dungeon_visualizer.gd" id="2_h2yge"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_1bvp3"]
+texture = ExtResource("1_0xm2m")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+3:1/0 = 0
+2:1/0 = 0
+1:1/0 = 0
+0:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+0:4/0 = 0
+1:4/0 = 0
+2:4/0 = 0
+3:4/0 = 0
+4:4/0 = 0
+5:4/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_xrivr"]
+sources/1 = SubResource("TileSetAtlasSource_1bvp3")
+
+[node name="Node2D" type="Node2D" unique_id=1404547014]
+
+[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1717449584]
+tile_set = SubResource("TileSet_xrivr")
+script = ExtResource("2_h2yge")
