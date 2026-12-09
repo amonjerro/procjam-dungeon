@@ -7,9 +7,9 @@ class Room:
 	var center:Vector2i
 	var neighbors:Array[Room]
 	var connections:int
-	
+	var faction:Faction
 	func get_center()->Vector2i:
-		return Vector2i(origin.x+(dim.x)/2, origin.y+(dim.y/2))
+		return Vector2i(origin.x+(dim.x/2), origin.y+(dim.y/2))
 
 class RoomConstraints:
 	var minSizeX:int
@@ -26,7 +26,9 @@ class RoomDistance:
 	
 	func manhattan(other:Room):
 		comparable = abs(other.center.x - room.center.x)+abs(other.center.y-room.center.y)
-		
+
+var factionCount: int
+var factionRooms: Array[int]
 var height: int
 var width: int
 var map = []
@@ -34,11 +36,12 @@ var rooms:Array[Room]
 var constraints:RoomConstraints
 var generator:RandomNumberGenerator
 
-func _init(h:int = 40, w:int = 60, genSeed:int = 276):
+func _init(h:int = 40, w:int = 60, factions:int = 0,genSeed:int = 276):
 	generator = RandomNumberGenerator.new()
-	#generator.seed = genSeed
+	generator.seed = genSeed
 	height = h
 	width = w
+	factionCount = factionCount
 	for k in range(h):
 		var row = []
 		row.resize(w)
@@ -91,38 +94,46 @@ func determine_rooms(attempts:int):
 
 func connect_neighbors():
 	for i in range(rooms.size()):
-		var existing_neighbors = rooms[i].neighbors.size()
-		# This room has already been connected
-		if(existing_neighbors == rooms[i].connections):
-			continue
-		var heap = Heap.new()
-		
-		#Calculate neighbor distances
-		for j in range(rooms.size()):
-			if i == j:
-				#Don't check self
-				continue
-			if rooms[j].neighbors.size() == rooms[j].connections:
-				#Don't check already fully connected rooms
-				continue
-			if rooms[j].neighbors.find(rooms[i]) > -1:
-				#Don't redundantly connect rooms
-				continue
-			var dist = RoomDistance.new(rooms[j])
-			dist.manhattan(rooms[i])
-			heap.append(dist)
-		
-		if heap.get_size() == 0:
-			# There are no available rooms to connect to
-			return
+		determine_room_neighbors(rooms[i])
 
-		for k in range(min(rooms[i].connections, heap.get_size()) - existing_neighbors):
+func determine_room_neighbors(r:Room, pick_head:bool = true, ignore_fully_connected:bool = true):
+	var existing_neighbors = r.neighbors.size()
+	# This room has already been connected
+	if(existing_neighbors == r.connections):
+		return
+	var heap = Heap.new()
+	
+	#Calculate neighbor distances
+	for j in range(rooms.size()):
+		if r.center.x == rooms[j].center.x and r.center.y == rooms[j].center.y:
+			#Don't check self
+			continue
+		if ignore_fully_connected and rooms[j].neighbors.size() == rooms[j].connections:
+			#Don't check fully-connected rooms
+			continue
+		if rooms[j].neighbors.find(r) > -1:
+			#Don't redundantly connect rooms
+			continue
+		var dist = RoomDistance.new(rooms[j])
+		dist.manhattan(r)
+		heap.append(dist)
+	
+	if heap.get_size() == 0:
+		# There are no available rooms to connect to
+		return
+	
+	if pick_head:
+		for k in range(min(r.connections, heap.get_size()) - existing_neighbors):
 			# Connect these rooms
 			var neighbor = heap.get_element(k).room
-			neighbor.neighbors.append(rooms[i])
-			rooms[i].neighbors.append(neighbor)
-			
-		
+			neighbor.neighbors.append(r)
+			r.neighbors.append(neighbor)
+	else:
+		for k in range(min(r.connections, heap.get_size()) - existing_neighbors, 0, -1):
+			# Connect these rooms
+			var neighbor = heap.get_element(k).room
+			neighbor.neighbors.append(r)
+			r.neighbors.append(neighbor)
 
 func apply_rooms():
 	for room in rooms:
@@ -140,39 +151,42 @@ func apply_connections():
 				corner_point = Vector2i(min(room.center.x, n.center.x), max(room.center.y, n.center.y))
 			_make_corridor(n.center, corner_point)
 			_make_corridor(room.center, corner_point)
-			map[corner_point.y][corner_point.x] = 2
+			map[corner_point.y][corner_point.x] = 1
 
 func _make_corridor(from:Vector2i, to:Vector2i):
 	if from.x < to.x:
 		for x in range(from.x, to.x):
-			map[from.y][x] = 2
+			map[from.y][x] = 1
 	else:
 		for x in range(to.x, from.x):
-			map[from.y][x] = 2
+			map[from.y][x] = 1
 	
 	if from.y < to.y:
 		for y in range(from.y, to.y):
-			map[y][from.x] = 2
+			map[y][from.x] = 1
 	else:
 		for y in range(to.y, from.y):
-			map[y][from.x] = 2
+			map[y][from.x] = 1
 
-func flood_fill(starting_location:Vector2i, value:int):
+func flood_fill(starting_location:Vector2i, value:int)->int:
 	var horizon = []
+	if map[starting_location.y][starting_location.x] == value:
+		return 0
+	var flood_size = 1
 	map[starting_location.y][starting_location.x] = value
-	if map[starting_location.y-1][starting_location.x] != 0:
+	if map[starting_location.y-1][starting_location.x] == 1:
 		horizon.append(Vector2i(starting_location.x,starting_location.y-1))
-	if map[starting_location.y+1][starting_location.x] != 0:
+	if map[starting_location.y+1][starting_location.x] == 1:
 		horizon.append(Vector2i(starting_location.x,starting_location.y+1))
-	if map[starting_location.y][starting_location.x-1] != 0:
+	if map[starting_location.y][starting_location.x-1] == 1:
 		horizon.append(Vector2i(starting_location.x-1,starting_location.y))
-	if map[starting_location.y][starting_location.x+1] != 0:
+	if map[starting_location.y][starting_location.x+1] == 1:
 		horizon.append(Vector2i(starting_location.x+1,starting_location.y))
 	
 	while horizon.size() > 0:
-		print(horizon.size())
 		var current = horizon.pop_back()
 		map[current.y][current.x] = value
+		flood_size += 1
 		if map[current.y-1][current.x] == 1:
 			horizon.append(Vector2i(current.x,current.y-1))
 		if map[current.y+1][current.x] == 1:
@@ -181,3 +195,15 @@ func flood_fill(starting_location:Vector2i, value:int):
 			horizon.append(Vector2i(current.x-1,current.y))
 		if map[current.y][current.x+1] == 1:
 			horizon.append(Vector2i(current.x+1,current.y))
+	return flood_size
+
+
+func seed_factions():
+	var visited_indeces = []
+	for i in range(factionCount):
+		var random_index = generator.randi()%(rooms.size()-1)
+		while random_index in visited_indeces:
+			random_index = generator.randi()%(rooms.size()-1)
+		visited_indeces.append(random_index)
+		rooms[random_index].faction = Faction.new()
+		factionRooms.append(random_index)
