@@ -10,6 +10,7 @@ func _ready() -> void:
 	dungeon_generator.connect_neighbors()
 	dungeon_generator.apply_rooms()
 	dungeon_generator.apply_connections()
+	dungeon_generator.flood_fill(dungeon_generator.rooms[0].center,2)
 	for y in range(dungeon_generator.height):
 		for x in range(dungeon_generator.width):
 			if dungeon_generator.map[y][x] == 1:

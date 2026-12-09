@@ -143,7 +143,6 @@ func apply_connections():
 			map[corner_point.y][corner_point.x] = 2
 
 func _make_corridor(from:Vector2i, to:Vector2i):
-	var originX
 	if from.x < to.x:
 		for x in range(from.x, to.x):
 			map[from.y][x] = 2
@@ -157,3 +156,28 @@ func _make_corridor(from:Vector2i, to:Vector2i):
 	else:
 		for y in range(to.y, from.y):
 			map[y][from.x] = 2
+
+func flood_fill(starting_location:Vector2i, value:int):
+	var horizon = []
+	map[starting_location.y][starting_location.x] = value
+	if map[starting_location.y-1][starting_location.x] != 0:
+		horizon.append(Vector2i(starting_location.x,starting_location.y-1))
+	if map[starting_location.y+1][starting_location.x] != 0:
+		horizon.append(Vector2i(starting_location.x,starting_location.y+1))
+	if map[starting_location.y][starting_location.x-1] != 0:
+		horizon.append(Vector2i(starting_location.x-1,starting_location.y))
+	if map[starting_location.y][starting_location.x+1] != 0:
+		horizon.append(Vector2i(starting_location.x+1,starting_location.y))
+	
+	while horizon.size() > 0:
+		print(horizon.size())
+		var current = horizon.pop_back()
+		map[current.y][current.x] = value
+		if map[current.y-1][current.x] == 1:
+			horizon.append(Vector2i(current.x,current.y-1))
+		if map[current.y+1][current.x] == 1:
+			horizon.append(Vector2i(current.x,current.y+1))
+		if map[current.y][current.x-1] == 1:
+			horizon.append(Vector2i(current.x-1,current.y))
+		if map[current.y][current.x+1] == 1:
+			horizon.append(Vector2i(current.x+1,current.y))
