@@ -7,9 +7,12 @@ class Room:
 	var center:Vector2i
 	var neighbors:Array[Room]
 	var connections:int
-	var faction:Faction
+	var faction:Faction = null
+	var maxOccupancy:int
 	func get_center()->Vector2i:
 		return Vector2i(origin.x+(dim.x/2), origin.y+(dim.y/2))
+	func calculate_occupancy():
+		maxOccupancy = int((dim.x*dim.y)/3)
 
 class RoomConstraints:
 	var minSizeX:int
@@ -38,10 +41,10 @@ var generator:RandomNumberGenerator
 
 func _init(h:int = 40, w:int = 60, factions:int = 0,genSeed:int = 276):
 	generator = RandomNumberGenerator.new()
-	generator.seed = genSeed
+	#generator.seed = genSeed
 	height = h
 	width = w
-	factionCount = factionCount
+	factionCount = factions
 	for k in range(h):
 		var row = []
 		row.resize(w)
@@ -66,9 +69,12 @@ func build_room()->Room:
 	room.dim = Vector2i(sizeX, sizeY)
 	room.center = room.get_center()
 	room.connections = generator.randi()%constraints.maxNeighbors+1
+	room.calculate_occupancy()
 	return room
 
 func set_constraints(minSize:Vector2i, maxSize:Vector2i, maxNeighbors:int):
+	print(minSize)
+	print(maxSize)
 	constraints = RoomConstraints.new()
 	constraints.maxSizeX = maxSize.x
 	constraints.maxSizeY = maxSize.y
@@ -198,12 +204,32 @@ func flood_fill(starting_location:Vector2i, value:int)->int:
 	return flood_size
 
 
-func seed_factions():
+func seed_factions(minPopSize:int,maxPopSize:int):
+	print(factionCount)
 	var visited_indeces = []
 	for i in range(factionCount):
 		var random_index = generator.randi()%(rooms.size()-1)
 		while random_index in visited_indeces:
 			random_index = generator.randi()%(rooms.size()-1)
 		visited_indeces.append(random_index)
-		rooms[random_index].faction = Faction.new()
+		var factionSize = generator.randi()%(maxPopSize-minPopSize)+minPopSize
+		rooms[random_index].faction = Faction.new(i, factionSize)
 		factionRooms.append(random_index)
+		
+func propagate_faction(factionHeadquarters:Room):
+	var lookingForHome = factionHeadquarters.faction.population - factionHeadquarters.maxOccupancy
+	if lookingForHome <= 0:
+		# Small faction, ig
+		return
+	var horizon = Queue.new()
+	for room in factionHeadquarters.neighbors:
+		if room.faction == null:
+			horizon.enqueue(room)
+	
+	while horizon.size() > 0 and lookingForHome > 0:
+		var currentRoom = horizon.dequeue()
+		currentRoom.faction = factionHeadquarters.faction
+		lookingForHome -= currentRoom.maxOccupancy
+		for neighbor in currentRoom.neighbors:
+			if neighbor.faction == null:
+				horizon.enqueue(neighbor)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Map_Generation_Settings" format=3 uid="uid://br67rumk2slus"]
+
+[ext_resource type="Script" uid="uid://bkq5xmyi2gib5" path="res://data/generation_setings.gd" id="1_g7pts"]
+
+[resource]
+script = ExtResource("1_g7pts")
+FactionMinPop = 10
+FactionMaxPop = 90
+MaxFactions = 3
+RoomAttempts = 150
+MapWidth = 80
+MapHeight = 45
+MinRoomWidth = 3
+MaxRoomWidth = 9
+MinRoomHeight = 2
+MaxRoomHeight = 7
+MaxRoomConnections = 3
+metadata/_custom_type_script = "uid://bkq5xmyi2gib5"
