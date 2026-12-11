@@ -52,17 +52,17 @@ func _init(h:int = 40, w:int = 60, factions:int = 0,genSeed:int = 276):
 		map.append(row)
 
 func detect_room_collision(r1:Room, r2:Room)->bool:
-	return (r1.origin.x < r2.origin.x + r2.dim.x + 1 and 
-	r1.origin.x + r1.dim.x + 1 > r2.origin.x and
-	r1.origin.y < r2.origin.y + r2.dim.y + 1 and
-	r1.origin.y + r1.dim.y + 1 > r2.origin.y)
+	return (r1.origin.x < r2.origin.x + r2.dim.x + 2 and 
+	r1.origin.x + r1.dim.x + 2 > r2.origin.x and
+	r1.origin.y < r2.origin.y + r2.dim.y + 3 and
+	r1.origin.y + r1.dim.y + 3 > r2.origin.y)
 
 func build_room()->Room:
 	var room = Room.new()
 	var maxOriginX = width-2-constraints.maxSizeX
 	var maxOriginY = height-2-constraints.maxSizeY
-	var xOr = generator.randi()%maxOriginX+1
-	var yOr = generator.randi()%maxOriginY+1
+	var xOr = generator.randi()%maxOriginX+2
+	var yOr = generator.randi()%maxOriginY+2
 	var sizeX = generator.randi()%(constraints.maxSizeX-constraints.minSizeX)+constraints.minSizeX
 	var sizeY = generator.randi()%(constraints.maxSizeY-constraints.minSizeY)+constraints.minSizeY
 	room.origin = Vector2i(xOr, yOr)
@@ -233,3 +233,56 @@ func propagate_faction(factionHeadquarters:Room):
 		for neighbor in currentRoom.neighbors:
 			if neighbor.faction == null:
 				horizon.enqueue(neighbor)
+
+func eliminate_regions():
+	var map_sections = {}
+	for i in range(rooms.size()):
+		var area = flood_fill(rooms[i].center,2)
+		if area > 0:
+			map_sections[i] = area
+	
+	# Connect the disconnected regions
+	var max_area = -1
+	var main_room:int
+	for k in map_sections.keys():
+		if map_sections[k] > max_area:
+			max_area = map_sections[k]
+			main_room = k
+	for k in map_sections.keys():
+		if k == main_room:
+			continue
+		rooms[k].connections += 1
+		determine_room_neighbors(rooms[k], false, false)
+	apply_connections()
+	apply_rooms()
+
+func count_neighboring_walls(x:int, y:int)->int:
+	var result = 0
+	result += 1 if map[y][x-1] == 0 else 0
+	result += 1 if map[y][x+1] == 0 else 0
+	result += 1 if map[y-1][x] == 0 else 0
+	result += 1 if map[y+1][x] == 0 else 0
+	return result
+
+func horizontally_isolated(x,y)->bool:
+	return map[y][x-1] > 0 and map[y][x+1] > 0 and map[y-1][x] == 0 and map[y+1][x] == 0
+
+func vertically_isolated(x,y)->bool:
+	return map[y][x-1] == 0 and map[y][x+1] == 0 and map[y-1][x] > 0 and map[y+1][x] > 0
+
+func double_height(x,y)->bool:
+	if y < height-3 and y > 2:
+		return map[y+2][x] > 0 and map[y-1][x] > 0 and map[y][x] == 0
+	else:
+		return false
+func fully_isolated(x,y)->bool:
+	return map[y][x-1] > 0 and map[y][x+1] > 0 and map[y-1][x] > 0 and map[y+1][x] > 0
+
+func eliminate_blocks():
+	for y in range(1, height-1):
+		for x in range(1, width-1):
+			var count = count_neighboring_walls(x,y)
+			if count == 1 or vertically_isolated(x,y) or horizontally_isolated(x,y) or fully_isolated(x,y):
+				map[y][x] = 1
+			elif double_height(x,y):
+				map[y][x] = 1
