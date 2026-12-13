@@ -1,9 +1,131 @@
 [gd_scene format=3 uid="uid://b7emkv2o0tr0s"]
 
+[ext_resource type="Texture2D" uid="uid://66antmrwkviv" path="res://art/hamburger-menu.png" id="1_fyqef"]
+[ext_resource type="Theme" uid="uid://s6244sxj24m4" path="res://ui-assets/uiTheme.tres" id="1_m6e0p"]
+[ext_resource type="Script" uid="uid://blbovtwbelduq" path="res://generator_controls.gd" id="2_27fn8"]
+
 [node name="Control" type="Control" unique_id=919619342]
 layout_mode = 3
-anchors_preset = 15
+anchors_preset = 11
+anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
+offset_left = -232.0
+grow_horizontal = 0
 grow_vertical = 2
+theme = ExtResource("1_m6e0p")
+script = ExtResource("2_27fn8")
+
+[node name="Menu" type="HBoxContainer" parent="." unique_id=1130483256]
+layout_mode = 0
+offset_left = -13.0
+offset_right = 239.0
+offset_bottom = 471.0
+
+[node name="Hide Button" type="CenterContainer" parent="Menu" unique_id=120115280]
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="Button" type="Button" parent="Menu/Hide Button" unique_id=890349139]
+layout_mode = 2
+icon = ExtResource("1_fyqef")
+
+[node name="PanelContainer" type="PanelContainer" parent="Menu" unique_id=1972922534]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Menu/PanelContainer" unique_id=1401402860]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 8
+
+[node name="Main Container" type="VBoxContainer" parent="Menu/PanelContainer/MarginContainer" unique_id=332409079]
+layout_mode = 2
+
+[node name="RegenButton" type="Button" parent="Menu/PanelContainer/MarginContainer/Main Container" unique_id=1748371287]
+layout_mode = 2
+text = "REGENERATE"
+
+[node name="VSeparator2" type="VSeparator" parent="Menu/PanelContainer/MarginContainer/Main Container" unique_id=829930700]
+layout_mode = 2
+
+[node name="DimensionsLabel" type="Label" parent="Menu/PanelContainer/MarginContainer/Main Container" unique_id=1376824472]
+layout_mode = 2
+text = "Room Parameters"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Menu/PanelContainer/MarginContainer/Main Container" unique_id=108762685]
+layout_mode = 2
+
+[node name="GridContainer" type="GridContainer" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer" unique_id=1260772931]
+layout_mode = 2
+columns = 2
+
+[node name="MinWidth" type="Label" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer/GridContainer" unique_id=237967452]
+layout_mode = 2
+text = "Min Width"
+
+[node name="MaxWidth" type="Label" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer/GridContainer" unique_id=43853999]
+layout_mode = 2
+text = "Max Width"
+
+[node name="MinWidthVal" type="SpinBox" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer/GridContainer" unique_id=633000583]
+layout_mode = 2
+
+[node name="MaxWidthVal" type="SpinBox" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer/GridContainer" unique_id=2008866252]
+layout_mode = 2
+
+[node name="MinHeight" type="Label" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer/GridContainer" unique_id=1432514727]
+layout_mode = 2
+text = "Min Height"
+
+[node name="MaxHeight" type="Label" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer/GridContainer" unique_id=1208884849]
+layout_mode = 2
+text = "Max Height"
+
+[node name="MinHeightVal" type="SpinBox" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer/GridContainer" unique_id=616503484]
+layout_mode = 2
+
+[node name="MaxHeightVal" type="SpinBox" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer/GridContainer" unique_id=701904976]
+layout_mode = 2
+
+[node name="Room Attempts" type="Label" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer" unique_id=1309909282]
+layout_mode = 2
+text = "Room Placement Attempts"
+
+[node name="AttemptsCount" type="SpinBox" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer" unique_id=287368683]
+layout_mode = 2
+
+[node name="Room Connections" type="Label" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer" unique_id=1359753338]
+layout_mode = 2
+text = "Max Room Connections"
+
+[node name="ConnectionsCount" type="SpinBox" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer" unique_id=639861027]
+layout_mode = 2
+
+[node name="VSeparator" type="VSeparator" parent="Menu/PanelContainer/MarginContainer/Main Container" unique_id=277819742]
+layout_mode = 2
+
+[node name="FactionParameters" type="Label" parent="Menu/PanelContainer/MarginContainer/Main Container" unique_id=348812062]
+layout_mode = 2
+text = "Faction Parameters"
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="Menu/PanelContainer/MarginContainer/Main Container" unique_id=1374340946]
+layout_mode = 2
+
+[node name="Factions" type="Label" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer2" unique_id=1473095475]
+layout_mode = 2
+text = "Factions"
+
+[node name="FactionCount" type="SpinBox" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer2" unique_id=402027714]
+layout_mode = 2
+
+[node name="MaxPop" type="Label" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer2" unique_id=286697631]
+layout_mode = 2
+text = "Max Room Connections"
+
+[node name="MaxPopValue" type="SpinBox" parent="Menu/PanelContainer/MarginContainer/Main Container/VBoxContainer2" unique_id=2043865311]
+layout_mode = 2
+
+[connection signal="pressed" from="Menu/Hide Button/Button" to="." method="_on_hide_pressed"]
+[connection signal="pressed" from="Menu/PanelContainer/MarginContainer/Main Container/RegenButton" to="." method="_on_regen_button_pressed"]

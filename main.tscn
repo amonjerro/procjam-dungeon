@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://cafp7lt0prawj" path="res://scripts/dungeon_visualizer.gd" id="2_h2yge"]
 [ext_resource type="Resource" uid="uid://br67rumk2slus" path="res://data/base_settings.tres" id="3_1bvp3"]
 [ext_resource type="Texture2D" uid="uid://seybfcbpgee" path="res://White.png" id="3_h2yge"]
+[ext_resource type="PackedScene" uid="uid://b7emkv2o0tr0s" path="res://ui.tscn" id="5_lquwl"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_1bvp3"]
 texture = ExtResource("1_0xm2m")
@@ -77,3 +78,9 @@ MapSettings = ExtResource("3_1bvp3")
 [node name="factionMap" type="TileMapLayer" parent="." unique_id=804962002]
 modulate = Color(1, 1, 1, 0.25490198)
 tile_set = SubResource("TileSet_17u32")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1229806598]
+
+[node name="Control" parent="CanvasLayer" unique_id=919619342 instance=ExtResource("5_lquwl")]
+
+[connection signal="outgoing_regen_signal" from="CanvasLayer/Control" to="terrain" method="_on_control_outgoing_regen_signal"]

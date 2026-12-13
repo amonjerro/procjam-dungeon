@@ -5,14 +5,19 @@ extends TileMapLayer
 
 var dungeon_generator:Dungeon
 
+
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	make_dungeon()
+
+func make_dungeon():
 	_build_dungeon()
 	_prune_dungeon()
 	_paint_map()
 	_generate_factions()
 	_paint_factions()
-	
+
 func _generate_factions():
 	dungeon_generator.seed_factions(MapSettings.FactionMinPop, MapSettings.FactionMaxPop)
 	for index in dungeon_generator.factionRooms:
@@ -227,6 +232,7 @@ func _paint_ground(x:int,y:int):
 			return
 
 func _paint_factions():
+	factionLayer.clear()
 	for room in dungeon_generator.rooms:
 		if room.faction == null:
 			continue
@@ -261,3 +267,8 @@ func _prune_dungeon():
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
+
+
+func _on_control_outgoing_regen_signal() -> void:
+	print("Received signal")
+	make_dungeon()
