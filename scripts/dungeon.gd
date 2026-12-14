@@ -73,8 +73,6 @@ func build_room()->Room:
 	return room
 
 func set_constraints(minSize:Vector2i, maxSize:Vector2i, maxNeighbors:int):
-	print(minSize)
-	print(maxSize)
 	constraints = RoomConstraints.new()
 	constraints.maxSizeX = maxSize.x
 	constraints.maxSizeY = maxSize.y
@@ -205,7 +203,6 @@ func flood_fill(starting_location:Vector2i, value:int)->int:
 
 
 func seed_factions(minPopSize:int,maxPopSize:int):
-	print(factionCount)
 	var visited_indeces = []
 	for i in range(factionCount):
 		var random_index = generator.randi()%(rooms.size()-1)

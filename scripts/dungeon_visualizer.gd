@@ -270,5 +270,4 @@ func _process(delta: float) -> void:
 
 
 func _on_control_outgoing_regen_signal() -> void:
-	print("Received signal")
 	make_dungeon()
